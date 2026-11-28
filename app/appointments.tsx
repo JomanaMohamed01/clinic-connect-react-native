@@ -3,6 +3,7 @@ import { ActivityIndicator, Platform, Pressable, RefreshControl, ScrollView, Sty
 import { Redirect, useFocusEffect, useIsFocused, useRouter } from "expo-router";
 import { CalendarPlus, Clock, Trash2, User } from "lucide-react-native";
 import { AppHeader } from "@/components/AppHeader";
+import { PageFade } from "@/components/PageFade";
 import { SiteFooter } from "@/components/SiteFooter";
 import { BootScreen } from "@/components/BootScreen";
 import { ConfirmModal } from "@/components/ConfirmModal";
@@ -85,6 +86,7 @@ export default function AppointmentsScreen() {
   return (
     <View style={styles.root}>
       <AppHeader />
+      <PageFade>
       <ScrollView
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void load()} tintColor={colors.primary} />}
@@ -155,6 +157,7 @@ export default function AppointmentsScreen() {
         <View style={styles.spacer} />
         <SiteFooter bleed={20} />
       </ScrollView>
+      </PageFade>
 
       <ConfirmModal
         visible={!!pending}

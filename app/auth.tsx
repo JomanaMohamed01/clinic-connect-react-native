@@ -18,6 +18,7 @@ import { Eye, EyeOff, Heart, Stethoscope } from "lucide-react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BootScreen } from "@/components/BootScreen";
+import { PageFade } from "@/components/PageFade";
 import { SiteFooter } from "@/components/SiteFooter";
 import { GradientButton } from "@/components/GradientButton";
 import { colors, fonts, shadow } from "@/constants/theme";
@@ -160,6 +161,7 @@ export default function AuthScreen() {
 
   return (
     <View style={styles.root}>
+    <PageFade>
     <LinearGradient colors={["#F8EFE6", "#F6E4D8", "#E7F0E8"]} style={styles.root}>
       <View style={styles.blobTop} />
       <View style={styles.blobBottom} />
@@ -319,6 +321,7 @@ export default function AuthScreen() {
       </KeyboardAvoidingView>
       <SiteFooter />
     </LinearGradient>
+    </PageFade>
     {submitting ? (
       <View style={styles.loadingOverlay}>
         <ActivityIndicator size="large" color={colors.primary} />

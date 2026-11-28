@@ -12,6 +12,7 @@ import {
 import { Redirect, useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { ArrowLeft, Calendar, Check, Clock } from "lucide-react-native";
 import { AppHeader } from "@/components/AppHeader";
+import { PageFade } from "@/components/PageFade";
 import { SiteFooter } from "@/components/SiteFooter";
 import { BootScreen } from "@/components/BootScreen";
 import { DoctorAvatar } from "@/components/DoctorAvatar";
@@ -103,6 +104,7 @@ export default function BookScreen() {
   return (
     <View style={styles.root}>
       <AppHeader />
+      <PageFade>
       <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView
           contentContainerStyle={styles.content}
@@ -238,6 +240,7 @@ export default function BookScreen() {
           <SiteFooter bleed={20} />
         </ScrollView>
       </KeyboardAvoidingView>
+      </PageFade>
     </View>
   );
 }

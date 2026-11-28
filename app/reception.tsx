@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BootScreen } from "@/components/BootScreen";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { ReceptionReserveModal } from "@/components/ReceptionReserveModal";
+import { PageFade } from "@/components/PageFade";
 import { SiteFooter } from "@/components/SiteFooter";
 import { colors, fonts, shadow } from "@/constants/theme";
 import { getReceptionBookingsForDay, receptionCancelBooking } from "@/lib/api";
@@ -96,6 +97,7 @@ export default function ReceptionScreen() {
         </Pressable>
       </View>
 
+      <PageFade>
       <ScrollView
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void load()} tintColor={colors.primary} />}
@@ -172,6 +174,7 @@ export default function ReceptionScreen() {
         <View style={styles.spacer} />
         <SiteFooter bleed={20} />
       </ScrollView>
+      </PageFade>
 
       <ReceptionReserveModal
         visible={reserveOpen}

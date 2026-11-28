@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Redirect, useFocusEffect, useRouter } from "expo-router";
 import { ChevronRight } from "lucide-react-native";
 import { AppHeader } from "@/components/AppHeader";
+import { PageFade } from "@/components/PageFade";
 import { SiteFooter } from "@/components/SiteFooter";
 import { BootScreen } from "@/components/BootScreen";
 import { DoctorAvatar } from "@/components/DoctorAvatar";
@@ -28,6 +29,7 @@ export default function DoctorsScreen() {
   return (
     <View style={styles.root}>
       <AppHeader />
+      <PageFade>
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -57,6 +59,7 @@ export default function DoctorsScreen() {
         <View style={styles.spacer} />
         <SiteFooter bleed={20} />
       </ScrollView>
+      </PageFade>
     </View>
   );
 }

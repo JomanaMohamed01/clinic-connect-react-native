@@ -3,6 +3,7 @@ import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native
 import { Redirect, useFocusEffect } from "expo-router";
 import { Clock, History, User } from "lucide-react-native";
 import { AppHeader } from "@/components/AppHeader";
+import { PageFade } from "@/components/PageFade";
 import { SiteFooter } from "@/components/SiteFooter";
 import { BootScreen } from "@/components/BootScreen";
 import { colors, fonts, shadow } from "@/constants/theme";
@@ -44,6 +45,7 @@ export default function PastVisitsScreen() {
   return (
     <View style={styles.root}>
       <AppHeader />
+      <PageFade>
       <ScrollView
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void load()} tintColor={colors.primary} />}
@@ -99,6 +101,7 @@ export default function PastVisitsScreen() {
         <View style={styles.spacer} />
         <SiteFooter bleed={20} />
       </ScrollView>
+      </PageFade>
     </View>
   );
 }
