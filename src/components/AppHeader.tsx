@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import { usePathname, useRouter } from "expo-router";
 import { Menu, Stethoscope, X } from "lucide-react-native";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -10,6 +10,11 @@ import { useClinic } from "@/providers/ClinicProvider";
 
 const MENU_MS = 280;
 const DRAWER_WIDTH = 300;
+
+function currentPath(pathname: string) {
+  if (pathname === "/doctors/index") return "/doctors";
+  return pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+}
 
 const AccountMenuContext = createContext<{ toggleMenu: () => void; menuOpen: boolean }>({
   toggleMenu: () => {},
@@ -22,6 +27,7 @@ export function useAccountMenu() {
 
 export function AccountMenuProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const insets = useSafeAreaInsets();
   const { signOut, deleteAccount, showToast } = useClinic();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -32,6 +38,14 @@ export function AccountMenuProvider({ children }: { children: ReactNode }) {
   const menuProgress = useSharedValue(0);
   const toggleMenu = useCallback(() => setMenuOpen((open) => !open), []);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const openPage = useCallback(
+    (href: "/doctors" | "/appointments" | "/past-visits") => {
+      closeMenu();
+      if (currentPath(pathname) === href) return;
+      router.push(href);
+    },
+    [closeMenu, pathname, router],
+  );
 
   useEffect(() => {
     if (menuOpen) {
@@ -98,28 +112,19 @@ export function AccountMenuProvider({ children }: { children: ReactNode }) {
             </View>
             <Pressable
               style={[styles.item, styles.itemDivider]}
-              onPress={() => {
-                closeMenu();
-                router.push("/doctors");
-              }}
+              onPress={() => openPage("/doctors")}
             >
               <Text style={styles.itemText}>Home</Text>
             </Pressable>
             <Pressable
               style={[styles.item, styles.itemDivider]}
-              onPress={() => {
-                closeMenu();
-                router.push("/appointments");
-              }}
+              onPress={() => openPage("/appointments")}
             >
               <Text style={styles.itemText}>My visits</Text>
             </Pressable>
             <Pressable
               style={[styles.item, styles.itemDivider]}
-              onPress={() => {
-                closeMenu();
-                router.push("/past-visits");
-              }}
+              onPress={() => openPage("/past-visits")}
             >
               <Text style={styles.itemText}>Past visits</Text>
             </Pressable>
@@ -175,6 +180,7 @@ export function AccountMenuProvider({ children }: { children: ReactNode }) {
 export function AppHeader() {
   const { toggleMenu, menuOpen } = useAccountMenu();
   const router = useRouter();
+  const pathname = usePathname();
   const insets = useSafeAreaInsets();
   const { user } = useClinic();
   const firstName = user?.name.split(" ")[0];
@@ -184,7 +190,10 @@ export function AppHeader() {
       <View style={styles.bar}>
         <Pressable
           style={styles.brand}
-          onPress={() => router.push("/doctors")}
+          onPress={() => {
+            if (currentPath(pathname) === "/doctors") return;
+            router.push("/doctors");
+          }}
           accessibilityRole="button"
           accessibilityLabel="Home"
         >
