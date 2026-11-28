@@ -125,7 +125,7 @@ export default function AppointmentsScreen() {
               <CalendarPlus color={colors.primary} size={24} />
             </View>
             <Text style={styles.emptyTitle}>Nothing booked yet</Text>
-            <Text style={styles.emptyBody}>Reserve your first 30-minute visit with one of our doctors.</Text>
+            <Text style={styles.emptyBody}>Reserve your first 15-minutes visit with one of our doctors.</Text>
             <Pressable style={[styles.book, styles.emptyBook]} onPress={() => router.push("/doctors")}>
               <Text style={styles.bookText}>Choose a doctor</Text>
             </Pressable>
