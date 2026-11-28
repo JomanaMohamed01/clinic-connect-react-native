@@ -176,6 +176,7 @@ export default function AppointmentsScreen() {
         message="This can't be undone, do you want to delete your appointment?"
         confirmLabel="Yes, cancel"
         cancelLabel="Keep it"
+        confirmFirst
         destructive
         onCancel={() => setPending(null)}
         onConfirm={() => void confirmCancel()}
