@@ -114,17 +114,35 @@ export default function AuthScreen() {
     if (Platform.OS === "web" && typeof document !== "undefined" && document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();
     }
-    const nextErrors: FieldErrors = {};
-    if (mode === "signup" && !name.trim()) nextErrors.name = true;
-    if (!email.trim()) nextErrors.email = "empty";
-    else if (mode === "signup" && !isAllowedSignupEmail(email)) nextErrors.email = "invalid";
-    if (!password) nextErrors.password = "empty";
-    else if (mode === "signup" && !meetsPasswordCharacterRules(password)) {
-      nextErrors.password = "requirements";
-    }
-    if (Object.keys(nextErrors).length > 0) {
-      setFieldErrors(nextErrors);
-      return;
+    if (mode === "signup") {
+      if (!name.trim()) {
+        showToast("Enter your full name", "error");
+        return;
+      }
+      if (!email.trim()) {
+        showToast("Enter your email", "error");
+        return;
+      }
+      if (!isAllowedSignupEmail(email)) {
+        showToast("Please enter your email correctly", "error");
+        return;
+      }
+      if (!password) {
+        showToast("Enter your password", "error");
+        return;
+      }
+      if (!meetsPasswordCharacterRules(password) || passwordStrength !== "strong") {
+        showToast("Please enter your password correctly", "error");
+        return;
+      }
+    } else {
+      const nextErrors: FieldErrors = {};
+      if (!email.trim()) nextErrors.email = "empty";
+      if (!password) nextErrors.password = "empty";
+      if (Object.keys(nextErrors).length > 0) {
+        setFieldErrors(nextErrors);
+        return;
+      }
     }
 
     setSubmitting(true);
@@ -133,9 +151,6 @@ export default function AuthScreen() {
       if (mode === "signup") {
         if (isReceptionEmail(trimmedEmail)) {
           throw new Error("Reception staff should sign in, not create an account.");
-        }
-        if (passwordStrength !== "strong") {
-          throw new Error("Password must be strong.");
         }
         await signUp(name.trim(), trimmedEmail, password);
         showToast(`Welcome, ${name.trim().split(" ")[0]}!`);
@@ -284,9 +299,7 @@ export default function AuthScreen() {
               <Text style={styles.error}>{EMPTY_FIELD_MESSAGE}</Text>
             ) : null}
             {mode === "signup" ? (
-              <Text style={[styles.hint, fieldErrors.password === "requirements" && styles.error]}>
-                {PASSWORD_REQUIREMENTS_MESSAGE}
-              </Text>
+              <Text style={styles.hint}>{PASSWORD_REQUIREMENTS_MESSAGE}</Text>
             ) : null}
             {mode === "signup" && passwordStrength ? (
               <View style={styles.strength}>
