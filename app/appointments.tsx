@@ -173,7 +173,7 @@ export default function AppointmentsScreen() {
       <ConfirmModal
         visible={!!pending}
         title="Cancel this appointment?"
-        message="This can't be undone, do you want to delete your appointment?"
+        message="This can't be undone, do you want to cancel your appointment?"
         confirmLabel="Yes, cancel"
         cancelLabel="Keep it"
         confirmFirst
