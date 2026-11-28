@@ -157,7 +157,7 @@ export default function AppointmentsScreen() {
                     {item.notes ? <Text style={styles.notes}>“{item.notes}”</Text> : null}
                     <Pressable onPress={() => setPending(item.id)} style={styles.cancel}>
                       <Trash2 color={colors.danger} size={15} />
-                      <Text style={styles.cancelText}>Cancel</Text>
+                      <Text style={styles.cancelText}>Cancel appointment</Text>
                     </Pressable>
                   </View>
                 </View>
