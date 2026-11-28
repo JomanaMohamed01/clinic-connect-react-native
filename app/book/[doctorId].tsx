@@ -15,6 +15,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { PageFade } from "@/components/PageFade";
 import { SiteFooter } from "@/components/SiteFooter";
 import { BootScreen } from "@/components/BootScreen";
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { DoctorAvatar } from "@/components/DoctorAvatar";
 import { GradientButton } from "@/components/GradientButton";
 import { MonthCalendar } from "@/components/MonthCalendar";
@@ -37,6 +38,7 @@ export default function BookScreen() {
   const [showCalendar, setShowCalendar] = useState(false);
   const [time, setTime] = useState<string | null>(null);
   const [rows, setRows] = useState<BookingRow[]>([]);
+  const [loadingRows, setLoadingRows] = useState(true);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [age, setAge] = useState("");
@@ -49,9 +51,11 @@ export default function BookScreen() {
 
   useEffect(() => {
     if (!doctor) return;
+    setLoadingRows(true);
     void fetchDoctorBookings(doctor.id)
       .then(setRows)
-      .catch((err) => showToast(err instanceof Error ? err.message : "Failed to load availability", "error"));
+      .catch((err) => showToast(err instanceof Error ? err.message : "Failed to load availability", "error"))
+      .finally(() => setLoadingRows(false));
   }, [doctor, showToast]);
 
   if (!ready) return <BootScreen />;
@@ -104,7 +108,7 @@ export default function BookScreen() {
   return (
     <View style={styles.root}>
       <AppHeader />
-      <PageFade>
+      <PageFade play={!loadingRows}>
       <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView
           contentContainerStyle={styles.content}
@@ -241,6 +245,7 @@ export default function BookScreen() {
         </ScrollView>
       </KeyboardAvoidingView>
       </PageFade>
+      {loadingRows ? <LoadingScreen /> : null}
     </View>
   );
 }

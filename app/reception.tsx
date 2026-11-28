@@ -13,6 +13,7 @@ import {
 } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BootScreen } from "@/components/BootScreen";
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { ReceptionReserveModal } from "@/components/ReceptionReserveModal";
 import { PageFade } from "@/components/PageFade";
@@ -31,6 +32,8 @@ export default function ReceptionScreen() {
   const [selectedDate, setSelectedDate] = useState(() => startOfDay(new Date()));
   const [bookings, setBookings] = useState<ReceptionBooking[]>([]);
   const [loading, setLoading] = useState(true);
+  const [booting, setBooting] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [reserveOpen, setReserveOpen] = useState(false);
   const [pendingCancel, setPendingCancel] = useState<string | null>(null);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
@@ -44,6 +47,7 @@ export default function ReceptionScreen() {
       setBookings([]);
     } finally {
       setLoading(false);
+      setBooting(false);
     }
   }, [selectedDate, showToast]);
 
@@ -97,10 +101,19 @@ export default function ReceptionScreen() {
         </Pressable>
       </View>
 
-      <PageFade>
+      <PageFade play={!booting}>
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void load()} tintColor={colors.primary} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => {
+              setRefreshing(true);
+              void load().finally(() => setRefreshing(false));
+            }}
+            tintColor={colors.primary}
+          />
+        }
         showsVerticalScrollIndicator={false}
         showsHorizontalScrollIndicator={false}
       >
@@ -175,6 +188,7 @@ export default function ReceptionScreen() {
         <SiteFooter bleed={20} />
       </ScrollView>
       </PageFade>
+      {booting ? <LoadingScreen /> : null}
 
       <ReceptionReserveModal
         visible={reserveOpen}

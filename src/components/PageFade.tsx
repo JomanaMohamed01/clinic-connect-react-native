@@ -5,7 +5,7 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "
 const FADE_MS = 560;
 
 /** Fades page content in and lifts it 18px, matching the clinic-connect page transition. */
-export function PageFade({ children }: { children: ReactNode }) {
+export function PageFade({ children, play = true }: { children: ReactNode; play?: boolean }) {
   const opacity = useSharedValue(0);
   const translateY = useSharedValue(18);
 
@@ -13,9 +13,10 @@ export function PageFade({ children }: { children: ReactNode }) {
     useCallback(() => {
       opacity.value = 0;
       translateY.value = 18;
+      if (!play) return;
       opacity.value = withTiming(1, { duration: FADE_MS, easing: Easing.out(Easing.cubic) });
       translateY.value = withTiming(0, { duration: FADE_MS, easing: Easing.out(Easing.cubic) });
-    }, [opacity, translateY]),
+    }, [opacity, play, translateY]),
   );
 
   const style = useAnimatedStyle(() => ({

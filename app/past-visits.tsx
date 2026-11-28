@@ -6,6 +6,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { PageFade } from "@/components/PageFade";
 import { SiteFooter } from "@/components/SiteFooter";
 import { BootScreen } from "@/components/BootScreen";
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { colors, fonts, shadow } from "@/constants/theme";
 import { getAppointments } from "@/lib/api";
 import { formatMonthShort, formatWeekdayShort, isPastVisit, parseDateKey } from "@/lib/format";
@@ -16,6 +17,7 @@ export default function PastVisitsScreen() {
   const { ready, user, isReception, showToast } = useClinic();
   const [items, setItems] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -45,10 +47,19 @@ export default function PastVisitsScreen() {
   return (
     <View style={styles.root}>
       <AppHeader />
-      <PageFade>
+      <PageFade play={!loading}>
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void load()} tintColor={colors.primary} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => {
+              setRefreshing(true);
+              void load().finally(() => setRefreshing(false));
+            }}
+            tintColor={colors.primary}
+          />
+        }
         showsVerticalScrollIndicator={false}
         showsHorizontalScrollIndicator={false}
       >
@@ -102,6 +113,7 @@ export default function PastVisitsScreen() {
         <SiteFooter bleed={20} />
       </ScrollView>
       </PageFade>
+      {loading ? <LoadingScreen /> : null}
     </View>
   );
 }
