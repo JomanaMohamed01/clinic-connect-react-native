@@ -76,16 +76,19 @@ export default function AuthScreen() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const passwordStrength = getPasswordStrength(password);
-  const formOpacity = useSharedValue(1);
+  const panelOpacity = useSharedValue(1);
+  const panelY = useSharedValue(0);
   const hasSwitchedMode = useRef(false);
 
   useEffect(() => {
     if (!hasSwitchedMode.current) return;
-    formOpacity.value = withTiming(1, { duration: 280, easing: Easing.out(Easing.ease) });
-  }, [mode, formOpacity]);
+    panelOpacity.value = withTiming(1, { duration: 560, easing: Easing.out(Easing.cubic) });
+    panelY.value = withTiming(0, { duration: 560, easing: Easing.out(Easing.cubic) });
+  }, [mode, panelOpacity, panelY]);
 
-  const formFade = useAnimatedStyle(() => ({
-    opacity: formOpacity.value,
+  const panelFade = useAnimatedStyle(() => ({
+    opacity: panelOpacity.value,
+    transform: [{ translateY: panelY.value }],
   }));
 
   if (!ready) return <BootScreen />;
@@ -175,6 +178,7 @@ export default function AuthScreen() {
           ]}
           keyboardShouldPersistTaps="handled"
         >
+          <Animated.View style={panelFade}>
           <View style={styles.hero}>
             <LinearGradient colors={["#E59A7A", "#D47262"]} style={styles.logo}>
               <Stethoscope color={colors.primaryInk} size={32} />
@@ -196,7 +200,8 @@ export default function AuthScreen() {
                     onPress={() => {
                       if (value === mode) return;
                       hasSwitchedMode.current = true;
-                      formOpacity.value = 0;
+                      panelOpacity.value = 0;
+                      panelY.value = 18;
                       setMode(value);
                       setFieldErrors({});
                     }}
@@ -210,7 +215,6 @@ export default function AuthScreen() {
               })}
             </View>
 
-            <Animated.View key={mode} style={formFade}>
             {!configured ? (
               <Text style={styles.configNote}>
                 Add the clinic-connect Supabase URL and anon key to .env before signing in. Both apps will share the same accounts and appointments.
@@ -315,8 +319,8 @@ export default function AuthScreen() {
                 disabled={submitting}
               />
             </View>
-            </Animated.View>
           </View>
+          </Animated.View>
         </ScrollView>
       </KeyboardAvoidingView>
       <SiteFooter />
