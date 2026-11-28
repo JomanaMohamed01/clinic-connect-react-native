@@ -16,14 +16,14 @@ import { colors, fonts } from "@/constants/theme";
 import { GradientButton } from "@/components/GradientButton";
 import { ToastBanner } from "@/components/ToastBanner";
 import { MonthCalendar } from "@/components/MonthCalendar";
-import { DOCTORS, buildSlotStartIso, isFriday } from "@/lib/doctors";
+import { DOCTORS, buildSlotStartIso, isFriday, loadDoctors } from "@/lib/doctors";
 import { formatLongDate } from "@/lib/format";
 import {
   getFreeSlotsForDay,
   loadBookedIsosForDay,
   receptionCreateBooking,
 } from "@/lib/api";
-import type { Gender } from "@/lib/types";
+import type { Doctor, Gender } from "@/lib/types";
 import { lettersOnly } from "@/lib/validation";
 import { useClinic } from "@/providers/ClinicProvider";
 
@@ -48,11 +48,27 @@ export function ReceptionReserveModal({ visible, onClose, onBooked }: Props) {
   const [age, setAge] = useState("");
   const [gender, setGender] = useState<Gender | null>(null);
   const [notes, setNotes] = useState("");
+  const [doctors, setDoctors] = useState<Doctor[]>(DOCTORS);
 
   const freeSlots = useMemo(() => {
     if (!doctorId || !date) return [];
     return getFreeSlotsForDay(doctorId, date, bookedIsos);
   }, [doctorId, date, bookedIsos]);
+
+  useEffect(() => {
+    if (!visible) return;
+    let cancelled = false;
+    void loadDoctors()
+      .then((rows) => {
+        if (!cancelled) setDoctors(rows);
+      })
+      .catch((err) => {
+        if (!cancelled) showToast(err instanceof Error ? err.message : "Could not load doctors", "error");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [visible, showToast]);
 
   useEffect(() => {
     if (!visible) return;
@@ -157,7 +173,7 @@ export function ReceptionReserveModal({ visible, onClose, onBooked }: Props) {
 
             <RequiredLabel text="Doctor" />
             <View style={styles.doctorGrid}>
-              {DOCTORS.map((doctor) => {
+              {doctors.map((doctor) => {
                 const active = doctorId === doctor.id;
                 return (
                   <Pressable

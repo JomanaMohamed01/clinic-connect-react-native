@@ -127,7 +127,7 @@ export default function AppointmentsScreen() {
             <Text style={styles.emptyTitle}>Nothing booked yet</Text>
             <Text style={styles.emptyBody}>Reserve your first 15-minutes visit with one of our doctors.</Text>
             <Pressable style={[styles.book, styles.emptyBook]} onPress={() => router.push("/doctors")}>
-              <Text style={styles.bookText}>Choose a doctor</Text>
+              <Text style={styles.bookText}>Choose a specialization</Text>
             </Pressable>
           </View>
         ) : (

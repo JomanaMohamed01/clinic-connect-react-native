@@ -22,9 +22,10 @@ import { MonthCalendar } from "@/components/MonthCalendar";
 import { colors, fonts, shadow } from "@/constants/theme";
 import { queueAppointmentNotice } from "@/lib/appointmentNotice";
 import { addAppointment, fetchDoctorBookings, isSlotTaken } from "@/lib/api";
-import { generateTimeSlots, getDoctor, isFriday } from "@/lib/doctors";
+import { generateTimeSlots, getDoctor, isFriday, loadDoctors } from "@/lib/doctors";
+import { specialtySlug } from "@/lib/specialties";
 import { formatLongDate, formatTime12h, toDateKey } from "@/lib/format";
-import type { BookingRow, Gender } from "@/lib/types";
+import type { BookingRow, Doctor, Gender } from "@/lib/types";
 import { lettersOnly } from "@/lib/validation";
 import { useClinic } from "@/providers/ClinicProvider";
 
@@ -32,8 +33,9 @@ export default function BookScreen() {
   const router = useRouter();
   const navigation = useNavigation();
   const { doctorId } = useLocalSearchParams<{ doctorId: string }>();
-  const doctor = doctorId ? getDoctor(doctorId) : undefined;
   const { ready, user, isReception, showToast } = useClinic();
+  const [doctor, setDoctor] = useState<Doctor | null>(null);
+  const [resolvingDoctor, setResolvingDoctor] = useState(true);
   const [date, setDate] = useState<Date | null>(null);
   const [showCalendar, setShowCalendar] = useState(false);
   const [time, setTime] = useState<string | null>(null);
@@ -50,18 +52,43 @@ export default function BookScreen() {
   const dateKey = date ? toDateKey(date) : null;
 
   useEffect(() => {
-    if (!doctor) return;
+    if (!doctorId) {
+      setDoctor(null);
+      setResolvingDoctor(false);
+      return;
+    }
+    let cancelled = false;
+    setResolvingDoctor(true);
+    void loadDoctors()
+      .catch(() => undefined)
+      .then(() => {
+        if (!cancelled) setDoctor(getDoctor(doctorId) ?? null);
+      })
+      .finally(() => {
+        if (!cancelled) setResolvingDoctor(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [doctorId]);
+
+  useEffect(() => {
+    if (!doctor) {
+      if (!resolvingDoctor) setLoadingRows(false);
+      return;
+    }
     setLoadingRows(true);
     void fetchDoctorBookings(doctor.id)
       .then(setRows)
       .catch((err) => showToast(err instanceof Error ? err.message : "Failed to load availability", "error"))
       .finally(() => setLoadingRows(false));
-  }, [doctor, showToast]);
+  }, [doctor, resolvingDoctor, showToast]);
 
   if (!ready) return <BootScreen />;
   if (!user) return <Redirect href="/auth" />;
   if (isReception) return <Redirect href="/reception" />;
-  if (!doctor) return <Redirect href="/doctors" />;
+  if (!resolvingDoctor && !doctor) return <Redirect href="/doctors" />;
+  if (!doctor) return <LoadingScreen />;
 
   async function onConfirm() {
     if (!user || !doctor) return;
@@ -108,7 +135,7 @@ export default function BookScreen() {
   return (
     <View style={styles.root}>
       <AppHeader />
-      <PageFade play={!loadingRows}>
+      <PageFade play={!resolvingDoctor && !loadingRows}>
       <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView
           contentContainerStyle={styles.content}
@@ -116,7 +143,15 @@ export default function BookScreen() {
           showsVerticalScrollIndicator={false}
           showsHorizontalScrollIndicator={false}
         >
-          <Pressable onPress={() => router.push("/doctors")} style={styles.back}>
+          <Pressable
+            onPress={() =>
+              router.push({
+                pathname: "/doctors/[specialty]",
+                params: { specialty: specialtySlug(doctor.specialty) ?? "family-medicine" },
+              })
+            }
+            style={styles.back}
+          >
             <ArrowLeft color={colors.muted} size={16} />
             <Text style={styles.backText}>Choose a different doctor</Text>
           </Pressable>
@@ -245,7 +280,7 @@ export default function BookScreen() {
         </ScrollView>
       </KeyboardAvoidingView>
       </PageFade>
-      {loadingRows ? <LoadingScreen /> : null}
+      {resolvingDoctor || loadingRows ? <LoadingScreen /> : null}
     </View>
   );
 }

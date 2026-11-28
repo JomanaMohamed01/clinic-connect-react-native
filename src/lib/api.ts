@@ -3,6 +3,7 @@ import {
   MAX_UPCOMING_APPOINTMENTS,
   SLOT_MINUTES,
   getDoctor,
+  loadDoctors,
 } from "@/lib/doctors";
 import { slotToDateKey, slotToTime } from "@/lib/format";
 import { requireSupabase } from "@/lib/supabase";
@@ -214,6 +215,11 @@ export async function getAppointments(userId: string, email: string) {
     .eq("patient_id", userId)
     .order("slot_start", { ascending: true });
   if (error) throw new Error(error.message);
+  try {
+    await loadDoctors();
+  } catch {
+    // Appointment cards still render if the doctor list cannot be loaded.
+  }
   return ((data ?? []) as BookingRow[]).map((row) => rowToAppointment(row, email));
 }
 

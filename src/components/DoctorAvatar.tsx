@@ -1,16 +1,10 @@
 import { StyleSheet, View } from "react-native";
-import { Baby, HeartPulse, ScanFace, Stethoscope, type LucideIcon } from "lucide-react-native";
+import { Stethoscope } from "lucide-react-native";
+import { specialtyByName } from "@/lib/specialties";
 import type { Doctor } from "@/lib/types";
 
-const specialtyIcons: Record<string, LucideIcon> = {
-  "General Medicine": Stethoscope,
-  Dermatology: ScanFace,
-  Pediatrics: Baby,
-  Cardiology: HeartPulse,
-};
-
 export function DoctorAvatar({ doctor, size = 56 }: { doctor: Doctor; size?: number }) {
-  const Icon = specialtyIcons[doctor.specialty] ?? Stethoscope;
+  const Icon = specialtyByName(doctor.specialty)?.icon ?? Stethoscope;
 
   return (
     <View
@@ -19,7 +13,7 @@ export function DoctorAvatar({ doctor, size = 56 }: { doctor: Doctor; size?: num
         {
           width: size,
           height: size,
-          borderRadius: size > 48 ? 18 : 14,
+          borderRadius: size > 48 ? 16 : 14,
           backgroundColor: doctor.color,
         },
       ]}
