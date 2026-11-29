@@ -235,6 +235,21 @@ export default function AuthScreen() {
                     key={value}
                     onPress={() => {
                       if (value === mode) return;
+                      const inputState = TextInput.State as {
+                        currentlyFocusedInput?: () => unknown;
+                        blurTextInput?: (input: unknown) => void;
+                      };
+                      const focused = inputState.currentlyFocusedInput?.();
+                      if (focused) inputState.blurTextInput?.(focused);
+                      Keyboard.dismiss();
+                      if (
+                        Platform.OS === "web" &&
+                        typeof document !== "undefined" &&
+                        document.activeElement instanceof HTMLElement
+                      ) {
+                        document.activeElement.blur();
+                      }
+                      setPasswordFocused(false);
                       hasSwitchedMode.current = true;
                       panelOpacity.value = 0;
                       panelY.value = 18;
@@ -259,6 +274,7 @@ export default function AuthScreen() {
 
             {mode === "signup" ? (
               <Field
+                mode={mode}
                 label="Full name"
                 value={name}
                 onChangeText={(value) => {
@@ -272,6 +288,7 @@ export default function AuthScreen() {
             ) : null}
 
             <Field
+              mode={mode}
               label="Email"
               value={email}
               onChangeText={(value) => {
@@ -380,6 +397,7 @@ export default function AuthScreen() {
 }
 
 function Field({
+  mode,
   label,
   value,
   onChangeText,
@@ -389,6 +407,7 @@ function Field({
   keyboardType,
   autoCapitalize,
 }: {
+  mode: Mode;
   label: string;
   value: string;
   onChangeText: (value: string) => void;
@@ -399,6 +418,9 @@ function Field({
   autoCapitalize?: "none" | "words";
 }) {
   const [focused, setFocused] = useState(false);
+  useEffect(() => {
+    setFocused(false);
+  }, [mode]);
   return (
     <View style={styles.field}>
       <Text style={styles.label}>
