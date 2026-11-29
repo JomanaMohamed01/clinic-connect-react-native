@@ -79,20 +79,20 @@ export default function AuthScreen() {
   const panelOpacity = useSharedValue(1);
   const panelY = useSharedValue(0);
   const hasSwitchedMode = useRef(false);
+  const scrollRef = useRef<ScrollView>(null);
+  const [viewportH, setViewportH] = useState(0);
+  const [panelTop, setPanelTop] = useState(0);
+  const [panelH, setPanelH] = useState(0);
 
   useEffect(() => {
-    if (Platform.OS !== "web" || typeof document === "undefined") return;
-    const html = document.documentElement;
-    const body = document.body;
-    const previousHtml = html.style.overflow;
-    const previousBody = body.style.overflow;
-    html.style.overflow = "hidden";
-    body.style.overflow = "hidden";
-    return () => {
-      html.style.overflow = previousHtml;
-      body.style.overflow = previousBody;
-    };
-  }, []);
+    if (!viewportH || !panelH) return;
+    if (mode !== "signup") {
+      scrollRef.current?.scrollTo({ y: 0, animated: false });
+      return;
+    }
+    const hidden = panelTop + panelH - viewportH + 24;
+    scrollRef.current?.scrollTo({ y: Math.max(0, hidden), animated: false });
+  }, [mode, viewportH, panelH, panelTop]);
 
   useEffect(() => {
     if (!hasSwitchedMode.current) return;
@@ -199,16 +199,21 @@ export default function AuthScreen() {
       <View style={styles.blobBottom} />
       <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView
-          scrollEnabled={false}
-          bounces={false}
-          overScrollMode="never"
+          ref={scrollRef}
+          onLayout={(event) => setViewportH(event.nativeEvent.layout.height)}
           showsVerticalScrollIndicator={false}
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 28 }]}
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.panelSlot}>
-          <Animated.View style={[panelFade, styles.panel]}>
+          <Animated.View
+            style={[panelFade, styles.panel]}
+            onLayout={(event) => {
+              setPanelTop(event.nativeEvent.layout.y);
+              setPanelH(event.nativeEvent.layout.height);
+            }}
+          >
           <View style={styles.hero}>
             <LinearGradient colors={["#E59A7A", "#D47262"]} style={styles.logo}>
               <Stethoscope color={colors.primaryInk} size={32} />
@@ -405,7 +410,7 @@ function Field({
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, overflow: "hidden" },
+  root: { flex: 1 },
   loadingOverlay: {
     position: "absolute",
     top: 0,
