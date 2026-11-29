@@ -75,6 +75,7 @@ export default function AuthScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
+  const [passwordFocused, setPasswordFocused] = useState(false);
   const passwordStrength = getPasswordStrength(password);
   const panelOpacity = useSharedValue(1);
   const panelY = useSharedValue(0);
@@ -294,13 +295,21 @@ export default function AuthScreen() {
               Password
               {mode === "signup" ? <Text style={styles.required}> *</Text> : null}
             </Text>
-            <View style={[styles.passwordWrap, fieldErrors.password && styles.inputError]}>
+            <View
+              style={[
+                styles.passwordWrap,
+                fieldErrors.password && styles.inputError,
+                passwordFocused && !fieldErrors.password && styles.inputFocused,
+              ]}
+            >
               <TextInput
                 value={password}
                 onChangeText={(value) => {
                   setPassword(value);
                   clearField("password");
                 }}
+                onFocus={() => setPasswordFocused(true)}
+                onBlur={() => setPasswordFocused(false)}
                 secureTextEntry={!showPassword}
                 placeholder=""
                 placeholderTextColor={colors.muted}
@@ -389,6 +398,7 @@ function Field({
   keyboardType?: "default" | "email-address";
   autoCapitalize?: "none" | "words";
 }) {
+  const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
       <Text style={styles.label}>
@@ -398,11 +408,18 @@ function Field({
       <TextInput
         value={value}
         onChangeText={onChangeText}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         placeholder={placeholder}
         placeholderTextColor={colors.muted}
         keyboardType={keyboardType}
         autoCapitalize={autoCapitalize}
-        style={[styles.input, webInputOutline, error && styles.inputError]}
+        style={[
+          styles.input,
+          webInputOutline,
+          error && styles.inputError,
+          focused && !error && styles.inputFocused,
+        ]}
       />
       {error ? <Text style={styles.error}>{error}</Text> : null}
     </View>
@@ -553,6 +570,9 @@ const styles = StyleSheet.create({
   },
   inputError: {
     borderColor: colors.danger,
+  },
+  inputFocused: {
+    borderColor: "#FFBC9D",
   },
   passwordWrap: {
     height: 48,
