@@ -43,7 +43,7 @@ export default function RootLayout() {
     const style = document.createElement("style");
     style.id = id;
     style.textContent =
-      "input, textarea, select, input:focus, textarea:focus, select:focus, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none !important; outline-width: 0 !important; box-shadow: none !important; }";
+      "input, textarea, select, input:focus, textarea:focus, select:focus, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none !important; outline-width: 0 !important; box-shadow: none !important; } input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, input:-webkit-autofill:active, textarea:-webkit-autofill, input:autofill { -webkit-text-fill-color: #4E382E !important; caret-color: #4E382E; transition: background-color 99999s ease-out; box-shadow: 0 0 0 1000px #FBF7F2 inset !important; -webkit-box-shadow: 0 0 0 1000px #FBF7F2 inset !important; }";
     document.head.appendChild(style);
 
     const scrollbarId = "hide-scrollbars";
